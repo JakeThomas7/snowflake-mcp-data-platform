@@ -1,10 +1,16 @@
 with
-
-base as (
-
+base_ecom as (
     select * from {{ ref('base_ecom__sales_orders') }}
-
 ),
+base_real_time as (
+    select * from {{ ref('base_real_time__sales_orders') }}
+),
+base as (
+    select * from base_ecom
+    UNION ALL
+    select * from base_real_time
+),
+
 
 ship_methods as (
     select * from {{ ref('ship_method') }}

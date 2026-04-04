@@ -62,23 +62,33 @@ def run_once():
     if ENABLE_COPY_INTO:
         sf_conn = get_snowflake_connection()
 
+        from etl.load import setup_raw_tables
+        setup_raw_tables(sf_conn)
+
         stages = [
             ("orders_stage", "orders_raw", "CSV"),
             ("order_details_stage", "order_details_raw", "CSV"),
             ("chat_stage", "chat_logs_raw", "JSON"),
         ]
 
-        # TODO: Loop through the stages list above and call
-        #   copy_stage_to_table(stage_name, table_name, fmt, connection=sf_conn)
-        # for each one. Print the results (rows_copied, rows_skipped).
-        #
-        # Then, if ENABLE_CLEANUP is True, call clean_stage() for each
-        # stage whose COPY succeeded. Skip cleanup for any stage where
-        # COPY failed — keep those files in the stage so the next cycle
-        # can retry.
-        #
-        # Hint: Store each copy result in a list so you can check
-        # result["status"] == "success" before cleaning that stage.
+        # 2. First Loop: Copy all three stages and store the results
+        copy_results = []
+        for stage_name, table_name, fmt in stages:
+            result = copy_stage_to_table(stage_name, table_name, fmt, connection=sf_conn)
+            
+            # ---> NEW: Print out any hidden errors! <---
+            if result["status"] == "error":
+                print(f"FAILED COPY for {stage_name}: {result['error_message']}")
+            else:    
+                print(f"COPY {stage_name} -> {table_name}: {result['rows_copied']} rows copied, {result['rows_skipped']} skipped ({result['execution_time_sec']}s)")
+            
+            copy_results.append((stage_name, result))
+            
+        if ENABLE_CLEANUP:
+            for stage_name, result in copy_results:
+                if result["status"] == "success":
+                    clean_result = clean_stage(stage_name, connection=sf_conn)
+                    print(f"Cleaning {stage_name}: {clean_result['files_removed']} files removed ({clean_result['execution_time_sec']}s)")
 
         sf_conn.close()
 
