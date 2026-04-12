@@ -15,3 +15,5 @@ SELECT * FROM RAW_EXT.web_analytics_raw;
 
 SELECT COUNT(*) FROM dbt_dev.stg_web_analytics;
 SELECT * FROM dbt_dev.int_web_analytics_with_customers LIMIT 10;
+
+-- testing dbt changes
