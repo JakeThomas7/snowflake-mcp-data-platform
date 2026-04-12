@@ -5,6 +5,10 @@
 -- flow. Make sure you are using the correct database and warehouse.
 -- =============================================================================
 
+USE WAREHOUSE LEMUR_WH;
+USE DATABASE LEMUR_DB;
+USE SCHEMA RAW_EXT;
+
 -- 1. Create the internal stage for uploading web analytics CSV files
 CREATE STAGE IF NOT EXISTS RAW_EXT.WEB_ANALYTICS_STAGE
     COMMENT = 'Stage for web analytics CSV files uploaded by the Prefect flow';

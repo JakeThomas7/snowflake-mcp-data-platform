@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: stg_web_analytics
+    description: "Type-cast staging model for web clickstream events natively timezone-converted."
+    columns:
+      - name: customer_id
+        data_tests:
+          - not_null
+      - name: product_id
+        data_tests:
+          - not_null
+      - name: session_id
+        data_tests:
+          - not_null
+      - name: event_timestamp_utc
+        data_tests:
+          - not_null

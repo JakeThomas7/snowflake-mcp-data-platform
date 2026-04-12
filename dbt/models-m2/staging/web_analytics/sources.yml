@@ -1,0 +1,44 @@
+version: 2
+
+sources:
+  - name: web_analytics
+    database: LEMUR_DB
+    schema: RAW_EXT
+    tables:
+      - name: web_analytics_raw
+        description: "Raw clickstream events ingested from the Adventure Works web analytics API."
+        config:
+          loaded_at_field: event_timestamp
+          freshness:
+            warn_after: {count: 12, period: hour}
+            error_after: {count: 24, period: hour}
+        columns:
+          - name: customer_id
+            description: "Adventure Works customer ID."
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: ref('stg_adventure_db__customers')
+                    field: customer_id
+          - name: product_id
+            description: "Adventure Works product ID."
+            data_tests:
+              - not_null
+          - name: session_id
+            description: "Unique string denoting the browsing session."
+            data_tests:
+              - not_null
+          - name: event_type
+            description: "The type of clickstream event."
+            data_tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values: ['page_view', 'click', 'add_to_cart', 'purchase']
+          - name: page_url
+            description: "The product URL interacted with."
+          - name: event_timestamp
+            description: "Local timestamp recorded by the API."
+            data_tests:
+              - not_null

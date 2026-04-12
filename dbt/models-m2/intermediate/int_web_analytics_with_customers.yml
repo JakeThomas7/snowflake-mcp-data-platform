@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: int_web_analytics_with_customers
+    description: "Intermediate model enriching web events with core demographic customer locations/names."
+    columns:
+      - name: customer_id
+        data_tests:
+          - not_null
+      - name: session_id
+        data_tests:
+          - not_null
