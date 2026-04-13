@@ -2,17 +2,33 @@ version: 2
 
 models:
   - name: stg_web_analytics
-    description: "Type-cast staging model for web clickstream events natively timezone-converted."
+    description: >
+      Each row represents a single clickstream interaction from the e-commerce website.
+      This staging model standardizes and type-casts raw JSON payloads from the REST API,
+      converting timestamps to UTC natively. Grain: one row per event per session.
+      Join to stg_adventure_db__customers via customer_id to map online behavior back to known users.
     columns:
       - name: customer_id
+        description: >
+          Foreign key identifying the user who triggered the event.
+          Join to stg_adventure_db__customers on customer_id to retrieve associated demographics.
         data_tests:
           - not_null
       - name: product_id
+        description: >
+          Foreign key to the specific product the user interacted with during this event.
+          Join to stg_adventure_db__products to get product names and categories.
         data_tests:
           - not_null
       - name: session_id
+        description: >
+          A unique tracking token grouping continuous user activity during a single visit.
+          Used for funnel analysis.
         data_tests:
           - not_null
       - name: event_timestamp_utc
+        description: >
+          The exact time the clickstream event occurred, standardized to UTC.
+          Used to calculate source freshness and time-series session analytics.
         data_tests:
           - not_null

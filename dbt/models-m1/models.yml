@@ -1,35 +1,70 @@
 models:
   - name: stg_adventure_db__customers
+    description: >
+      Each row represents a single customer from the Adventure Works database.
+      This staging model cleans and standardizes raw customer data.
+      Grain: one row per customer. This model is joined by multiple downstream
+      models like int_web_analytics_with_customers to provide demographic details.
     columns:
       - name: customer_id
+        description: >
+          Unique identifier for this customer. Primary key.
+          Source: PostgreSQL public.customers.customer_id.
+          Join to int_web_analytics_with_customers on customer_id to get web behaviors.
         data_tests:
           - unique
           - not_null
       - name: first_name
+        description: >
+          The first name of the customer.
         data_tests:
           - not_null
 
   - name: stg_adventure_db__inventory
+    description: >
+      Each row represents the current inventory level for a specific product.
+      Grain: one row per product identifier in inventory.
+      Join to stg_adventure_db__products on product_id.
 
   - name: stg_adventure_db__vendors
+    description: >
+      Each row represents a single vendor or supplier that provides products to Adventure Works.
+      Grain: one row per vendor. JOIN to products or purchasing models on vendor_id.
 
   - name: stg_ecom__email_campaigns
+    description: >
+      Each row represents an email interaction event (e.g., opened, clicked) tracked by
+      the marketing system. Grain: one row per event.
+      Join to stg_adventure_db__customers via customer_id to get customer details,
+      and stg_ecom__sales_orders via order_id for purchase associations.
     columns:
       - name: event_id
+        description: >
+          Unique identifier for the marketing email event. Primary key.
         data_tests:
           - unique
       - name: event_type
+        description: >
+          Categorical status describing the interaction. Allowed values:
+          'email_opened', 'add_to_cart', 'conversion', 'email_clicked'.
         data_tests:
           - accepted_values:
               arguments:
                 values: ['email_opened','add_to_cart','conversion', 'email_clicked']
       - name: customer_id
+        description: >
+          Identifier of the customer who received the email. Foreign key to
+          stg_adventure_db__customers.customer_id. Use this join to access
+          customer demographics.
         data_tests:
           - relationships:
               arguments:
                 to: ref('stg_adventure_db__customers')
                 field: customer_id
       - name: order_id
+        description: >
+          Identifier for an associated order if this email event led to a purchase.
+          Foreign key to stg_ecom__sales_orders.sales_order_id.
         data_tests:
           - relationships:
               arguments:
@@ -37,3 +72,7 @@ models:
                 field: sales_order_id
 
   - name: stg_adventure_db__products
+    description: >
+      Each row represents a unique product sold by Adventure Works.
+      Grain: one row per product. Join to stg_web_analytics via product_id
+      to observe clickstream interactions for each item.

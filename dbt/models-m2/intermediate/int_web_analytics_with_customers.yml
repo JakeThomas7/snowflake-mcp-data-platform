@@ -2,11 +2,21 @@ version: 2
 
 models:
   - name: int_web_analytics_with_customers
-    description: "Intermediate model enriching web events with core demographic customer locations/names."
+    description: >
+      Each row represents a web clickstream event enriched with the interacting customer's
+      demographic information. This intermediate model joins stg_web_analytics with
+      stg_adventure_db__customers to create a comprehensive view of how specific segments
+      browse the site. Grain: one row per web event.
     columns:
       - name: customer_id
+        description: >
+          Identifier of the customer who generated the web event.
+          Derived from the staging layer. Used to track unique user behaviors over time.
         data_tests:
           - not_null
       - name: session_id
+        description: >
+          Unique string tracking an individual user's continuous website visit.
+          Events with the same session_id occurred in the same browsing sitting.
         data_tests:
           - not_null

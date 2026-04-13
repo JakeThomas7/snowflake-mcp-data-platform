@@ -29,4 +29,3 @@ sources:
       - name: orders_raw
       - name: order_details_raw
       - name: chat_logs_raw
-
