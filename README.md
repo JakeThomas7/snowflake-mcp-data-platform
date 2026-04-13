@@ -5,8 +5,7 @@
 ## Architecture
 
 ![Architecture](screenshots/architecture.png)
-
-**Caption:** The pipeline orchestrates extractions from SQL, NoSQL, and REST APIs, loading data into Snowflake where dbt transforms it into intermediate layers exposed for AI consumption through the MCP server.
+<p align="center"><i>Data Architecture: Raw structured and unstructured data is incrementally ingested into Snowflake, modeled via dbt, and securely indexed by an MCP Server for immediate AI exploration.</i></p>
 
 ---
 
